@@ -1,21 +1,28 @@
+import { useReducer } from "react";
 import Guitar from "./components/Guitar"
 import { Header } from "./components/Header"
 import { useCart } from "./hooks/useCart"
+import { cartReducer, initialState } from "./reducers/cart-reducer";
 
 function App() {
 
-  //Extrae propiedades y funciones del hook useCart
+  //F1: HOOK -Extrae propiedades y funciones del custom hook useCart
   const {   
-          data,
+          //data,
           cart,
-          addToCart,
+          //addToCart,
           removeFromCart,
           decreaseQuanity,
           increaseQuanity,
           clearCart,
           isEmpty,
           cartTotal
-        } = useCart();
+  } = useCart();
+
+  
+  //F2: REDUCER -Extrae el state y dispatch del reducer cartReducer
+  const [state, dispatch] = useReducer(cartReducer, initialState);
+
 
   return (
     <>
@@ -35,13 +42,15 @@ function App() {
 
         <div className="row mt-5">
             {
-              data.map((guitar) => (
+              //data.map((guitar) => ( //USANDO CUSTOMHOOK
+              state?.data.map((guitar) => ( //USANDO REDUCER
                 <Guitar
                   key={guitar.id}
-                  guitar={guitar}
+                  guitar={guitar} 
                   //cart={cart}
                   //setCart={setCart}
-                  addToCart={addToCart}
+                  //addToCart={addToCart} //USANDO CUSTOMHOOK
+                  dispatch={dispatch} //USANDO REDUCER
                 />
               ))
             }
