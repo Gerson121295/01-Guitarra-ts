@@ -1,40 +1,23 @@
-import { useReducer } from "react";
+import { useEffect, useReducer } from "react";
 import Guitar from "./components/Guitar"
 import { Header } from "./components/Header"
-import { useCart } from "./hooks/useCart"
 import { cartReducer, initialState } from "./reducers/cart-reducer";
 
 function App() {
-
-  //F1: HOOK -Extrae propiedades y funciones del custom hook useCart
-  const {   
-          //data,
-          cart,
-          //addToCart,
-          removeFromCart,
-          decreaseQuanity,
-          increaseQuanity,
-          clearCart,
-          isEmpty,
-          cartTotal
-  } = useCart();
-
   
   //F2: REDUCER -Extrae el state y dispatch del reducer cartReducer
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
+ //Guardar el cart en el localStorage cada vez que cambie el cart
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(state.cart)); //'cart' es la calve para acceder a la data del cart guardada
+  }, [state.cart])
 
   return (
     <>
     <Header
-      cart={cart}
-      removeFromCart={removeFromCart}
-      increaseQuanity={increaseQuanity}
-      decreaseQuanity={decreaseQuanity}
-      clearCart={clearCart}
-
-      isEmpty={isEmpty}
-      cartTotal={cartTotal}
+      cart={state.cart}
+      dispatch={dispatch}
     />
 
     <main className="container-xl mt-5">
@@ -42,15 +25,13 @@ function App() {
 
         <div className="row mt-5">
             {
-              //data.map((guitar) => ( //USANDO CUSTOMHOOK
-              state?.data.map((guitar) => ( //USANDO REDUCER
+              state?.data.map((guitar) => ( 
                 <Guitar
                   key={guitar.id}
                   guitar={guitar} 
                   //cart={cart}
-                  //setCart={setCart}
-                  //addToCart={addToCart} //USANDO CUSTOMHOOK
-                  dispatch={dispatch} //USANDO REDUCER
+                  //setCart={setCart}                
+                  dispatch={dispatch} 
                 />
               ))
             }

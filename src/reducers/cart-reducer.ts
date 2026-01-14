@@ -16,11 +16,22 @@ export type CartState = {
     cart: CartItem[]
 }
 
+
+//inicializa el cart desde el localStorage
+  const initialCart = () :CartItem[] => {
+    const localStorageCart = localStorage.getItem('cart') //obtiene data del localStorage mediante 'cart' que es la clave
+    return localStorageCart ? JSON.parse(localStorageCart) : [] //si hay data en el localStorage la convierte en JSON, si no hay se inicializa como un arreglo vacio
+  }
+
+
 //Initial-State
 export const initialState : CartState = {
     data: db,
-    cart: []
+    cart: initialCart() //inicializa el cart desde el localStorage o como un arreglo vacio
 }
+
+    const MAX_ITEMS = 5;
+    const MIN_ITEMS = 1;
 
 //Funcion del Reducer
 export const cartReducer = (
@@ -28,67 +39,88 @@ export const cartReducer = (
     action: CartActions
 ) => {
 
-     const MAX_ITEMS = 5;
-     const MIN_ITEMS = 1;
-
     //Ejecutar la accion se puede hacer con un Switch Case o if
     if(action.type === 'add-to-cart'){
 
         //Cuando un producto aun no ha sido agregado al carro retorna -1
-        const itemExists = state.cart.findIndex(guitar => guitar.id === item.id)
-        //console.log(itemExists);
-        if(itemExists >= 0) { //Si Producto ya existe en el carrito, aumenta la cantidad 
-        //console.log('Ya existe ...')
-
-        //Si el producto del cart es = a MAX_ITEMS return salga
-        if(state.cart[itemExists].quantity >= MAX_ITEMS ) return;
-
-        const updatedCart = [...state.cart] //crea copia de datos del cart
-        updatedCart[itemExists].quantity++ //aumenta en 1 la cantidad del item(product)
-        setCart(updatedCart) //actualiza el nuevo valor del Cart
-
+        const itemExists = state.cart.find(guitar => guitar.id === action.payload.item.id)
+        
+        let updatedCart: CartItem[] = [];
+        if(itemExists){
+            updatedCart = state.cart.map(item => {
+                if(item.id === action.payload.item.id){
+                    //Si el producto del cart es = a MAX_ITEMS return salga
+                    if(item.quantity < MAX_ITEMS ) {
+                        return{
+                            ...item, //hace una copia de la data del item seleccionado
+                            quantity: item.quantity + 1  //modifica solo la cantidad
+                        }
+                    }else{
+                        return item; //retorna el item sin modificar
+                    }
+                }else{
+                    return item; //retorna los items no seleccionados
+                }
+                })
+                
     }else{ //si producto no existe se establece quantity en 1
-      //console.log('No existe... Agregando...')
-      //item.quantity = 1;
-      // setCart([...cart, item])
-      //newItem es tipo CartItem el cual se le pasa los datos de item y se le agrega quantity:1
-       const newItem : CartItem = {...item, quantity : 1 }
-       setCart([...cart, newItem])
-      //setCart(prevCart => [...prevCart, item]) //prevCart es el state del cart anterior
-      
+      const newItem : CartItem = {...action.payload.item, quantity : 1 }
+         updatedCart = [...state.cart, newItem]
     }
-
-
         return{
-
+            ...state, //copia del state
+            cart: updatedCart //actualiza el cart con el nuevo valor
         }
     }
 
     if(action.type === 'remove-from-cart'){
-
+        //const updatedCart = state.cart.filter(item => item.id !== action.payload.id);
+        const cart = state.cart.filter(item => item.id !== action.payload.id);
+        
         return{
-            ...state
+            ...state, //copia del state
+            //cart: updatedCart //actualiza el cart con el nuevo valor
+            cart //actualiza el cart con el nuevo valor
         }
     }
 
     if(action.type === 'decrease-quantity'){
-
+        const cart = state.cart.map(item => {
+            if(item.id === action.payload.id && item.quantity > MIN_ITEMS ){ //&& item.quantity< MAX_ITEMS user solo puede pedir 5
+              return{
+                ...item, //hace una copia de la data del item seleccionado
+                quantity: item.quantity - 1  //modifica solo la cantidad
+              }
+            }
+            return item; //retorna los items no seleccionados
+        })
         return{
-            ...state
+            ...state,
+            cart  //cart:cart 
         }
     }
 
     if(action.type === 'increase-quantity'){
-
+        const cart = state.cart.map(item => {
+            if(item.id === action.payload.id && item.quantity < MAX_ITEMS ){ //&& item.quantity< MAX_ITEMS user solo puede pedir 5
+              return{
+                ...item, //hace una copia de la data del item seleccionado
+                quantity: item.quantity + 1  //modifica solo la cantidad
+              }
+            }
+            return item; //retorna los items no seleccionados
+        })
         return{
-            ...state
+            ...state,
+            cart  //cart:cart 
         }
     }
 
     if(action.type === 'clear-cart'){
-
+        
         return{
-            ...state
+            ...state,
+            cart: []
         }
     }
 

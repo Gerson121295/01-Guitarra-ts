@@ -16,6 +16,7 @@ export const useCart = () => {
   const MAX_ITEMS = 5;
   const MIN_ITEMS = 1;
 
+  //Guardar el cart en el localStorage cada vez que cambie el cart
   useEffect(() => {
     localStorage.setItem('cart', JSON.stringify(cart)); //'cart' es la calve para acceder a la data del cart guardada
   }, [cart])

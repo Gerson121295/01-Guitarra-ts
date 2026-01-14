@@ -17,13 +17,11 @@ import type { Guitar } from '../types'
 //F definir los types de los props que recibe la function Guitar
 type GuitarProps = {
     guitar:Guitar, 
-    //addToCart: (item: Guitar) => void  //F1 usando custom hook
-    dispatch: React.ActionDispatch<[action: CartActions]> //F2 usando reducer
+    dispatch: React.ActionDispatch<[action: CartActions]> 
 }
 
 //Define el tipo de dato de las props que se recibe: : {guitar:Guitar, addToCart: (item: Guitar) => void}
 //export default function Guitar ({guitar, addToCart} : {guitar:Guitar, addToCart: (item: Guitar) => void}) {  //(props)  //cart  //, setCart
-//export default function Guitar ({guitar, addToCart} : GuitarProps){  //(props)  //cart  //, setCart
 export default function Guitar ({guitar, dispatch} : GuitarProps){  //(props)  //cart  //, setCart
 
     const { name, image, description, price} = guitar;
@@ -33,8 +31,6 @@ export default function Guitar ({guitar, dispatch} : GuitarProps){  //(props)  /
         //setCart([...cart, guitar]); //forma cuando se recibe el cart
         setCart(prevCart => [...prevCart, guitar]); //F cuando no se recibe cart solo el setCart se usa state anterior
     } */
-
-
 
     return (
          <div className="col-md-6 col-lg-4 my-4 row align-items-center">
@@ -51,8 +47,7 @@ export default function Guitar ({guitar, dispatch} : GuitarProps){  //(props)  /
                         onClick={
                             //() => handleClick(guitar) //llama a la funcion
                             //() => setCart(prevCart => [...prevCart, guitar]) //Se ejecuta aqui 
-                            //() => addToCart(guitar) //funcion que viene del padre //F1 usando custom hook
-                            () => dispatch({ type: 'add-to-cart', payload: { item: guitar } }) //F2 usando reducer
+                            () => dispatch({ type: 'add-to-cart', payload: { item: guitar } }) 
                         }
                     >Agregar al Carrito</button>
                 </div>
